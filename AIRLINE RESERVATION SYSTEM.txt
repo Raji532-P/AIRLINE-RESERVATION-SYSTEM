@@ -1,0 +1,232 @@
+				AIRLINE RESERVATION SYSTEM
+import java.util.ArrayList;
+import java.util.Scanner;
+import java.util.*;
+
+// Parent Class: Flight
+class Flight 
+{
+     String flightNumber;
+     String source;
+     String destination;
+     int availableSeats;
+
+    public Flight(String flightNumber, String source, String destination, int availableSeats) 
+    {
+        this.flightNumber = flightNumber;
+        this.source = source;
+        this.destination = destination;
+        this.availableSeats = availableSeats;
+    }
+
+    public String getFlightNumber() 
+    {
+        return flightNumber;
+    }
+
+    public int getAvailableSeats() 
+    {
+        return availableSeats;
+    }
+
+    public void displayFlightDetails() 
+    {
+        System.out.println("Flight Number: " + flightNumber + " | Source: " + source +
+                " | Destination: " + destination + " | Available Seats: " + availableSeats);
+    }
+
+    public boolean bookSeats(int seats) 
+    {
+        if (seats <= 0) 
+        {
+            throw new IllegalArgumentException("Number of seats must be greater than zero.");
+        }
+        if (availableSeats >= seats) 
+        {
+            availableSeats -= seats;
+            return true;
+        }
+        return false;
+    }
+
+    public void cancelSeats(int seats) 
+    {
+        if (seats <= 0) 
+        {
+            throw new IllegalArgumentException("Number of seats to cancel must be greater than zero.");
+        }
+        availableSeats += seats;
+    }
+}
+
+// Childclass: DomesticFlight
+class DomesticFlight extends Flight 
+{
+    private boolean mealIncluded;
+
+    public DomesticFlight(String flightNumber, String source, String destination, int availableSeats, boolean mealIncluded) 
+    {
+        super(flightNumber, source, destination, availableSeats);
+        this.mealIncluded = mealIncluded;
+    }
+
+    @Override
+    public void displayFlightDetails() 
+    {
+        super.displayFlightDetails();
+        System.out.println("Meal Included: " + (mealIncluded ? "Yes" : "No"));
+    }
+}
+
+// Childclass: InternationalFlight
+class InternationalFlight extends Flight 
+{
+    private String passportRequired;
+
+    public InternationalFlight(String flightNumber, String source, String destination, int availableSeats, String passportRequired) 
+    {
+        super(flightNumber, source, destination, availableSeats);
+        this.passportRequired = passportRequired;
+    }
+
+    @Override
+    public void displayFlightDetails() 
+    {
+        super.displayFlightDetails();
+        System.out.println("Passport Required: " + passportRequired);
+    }
+}
+
+// Main Class: AirlineReservationSystem
+public class AirlineReservationSystem 
+{
+    public static void main(String[] args) 
+    {
+        Scanner input = new Scanner(System.in);
+        ArrayList<Flight> flights = new ArrayList<Flight>();
+
+        // Adding sample flights
+        flights.add(new DomesticFlight("D123", "New York", "Los Angeles", 10, true));
+        flights.add(new DomesticFlight("D456", "Chicago", "Miami", 5, false));
+        flights.add(new InternationalFlight("I789", "San Francisco", "London", 3, "Required"));
+        flights.add(new InternationalFlight("I999", "Delhi", "Dubai", 8, "Required"));
+
+        while (true) 
+        {
+            try {
+                System.out.println("\n=== Airline Reservation System ===");
+                System.out.println("1. View All Available Flights");
+                System.out.println("2. Book a Flight");
+                System.out.println("3. Cancel a Booking");
+                System.out.println("4. View Flight Details by Number");
+                System.out.println("5. Exit");
+                System.out.print("Choose an option: ");
+
+                int choice = input.nextInt();
+                input.nextLine(); // Consume newline
+
+                switch (choice) {
+                    case 1:
+                        System.out.println("\nAvailable Flights:");
+                        for (Flight flight : flights) 
+                        {
+                            flight.displayFlightDetails();
+                            System.out.println("----------------------");
+                        }
+                        break;
+
+                    case 2:
+                        System.out.print("\nEnter Flight Number to book: ");
+                        String bookFlightNumber = input.nextLine();
+                        Flight selectedFlight = findFlight(flights, bookFlightNumber);
+
+                        if (selectedFlight == null) 
+                        {
+                            System.out.println("Flight not found!");
+                            break;
+                        }
+
+                        System.out.print("Enter number of seats to book: ");
+                        int seatsToBook = input.nextInt();
+                        try {
+                            if (selectedFlight.bookSeats(seatsToBook)) 
+                            {
+                                System.out.println("Successfully booked " + seatsToBook + " seat(s) on Flight " + bookFlightNumber);
+                            } else 
+                            {
+                                System.out.println("Not enough seats available.");
+                            }
+                        } 
+                        catch (IllegalArgumentException e) {
+                            System.out.println("Error: " + e.getMessage());
+                        }
+                        break;
+
+                    case 3:
+                        System.out.print("\nEnter Flight Number to cancel booking: ");
+                        String cancelFlightNumber = input.nextLine();
+                        Flight cancelFlight = findFlight(flights, cancelFlightNumber);
+
+                        if (cancelFlight == null) 
+                        {
+                            System.out.println("Flight not found!");
+                            break;
+                        }
+
+                        System.out.print("Enter number of seats to cancel: ");
+                        int seatsToCancel = input.nextInt();
+                        try {
+                            cancelFlight.cancelSeats(seatsToCancel);
+                            System.out.println("Successfully canceled " + seatsToCancel + " seat(s) on Flight " + cancelFlightNumber);
+                        } 
+                        catch (IllegalArgumentException e) {
+                            System.out.println("Error: " + e.getMessage());
+                        }
+                        break;
+
+                    case 4:
+                        System.out.print("\nEnter Flight Number to view details: ");
+                        String viewFlightNumber = input.nextLine();
+                        Flight viewFlight = findFlight(flights, viewFlightNumber);
+
+                        if (viewFlight != null) 
+                        {
+                            viewFlight.displayFlightDetails();
+                        } 
+                        else 
+                        {
+                            System.out.println("Flight not found!");
+                        }
+                        break;
+
+                    case 5:
+                        System.out.println("Thank you for using the Airline Reservation System!");
+                        input.close();
+                        return;
+
+                    default:
+                        System.out.println("Invalid choice! Please choose a valid option.");
+                }
+            } catch (InputMismatchException e) {
+                System.out.println("Invalid input! Please enter a valid number.");
+                input.next(); // Clear the invalid input
+            } 
+            catch (Exception e) {
+                System.out.println("An unexpected error occurred: " + e.getMessage());
+            }
+        }
+    }
+
+    // Find a flight by flight number
+    public static Flight findFlight(ArrayList<Flight> flights, String flightNumber) 
+    {
+        for (Flight flight : flights) 
+        {
+            if (flight.getFlightNumber().equals(flightNumber)) 
+            {
+                return flight;
+            }
+        }
+        return null;
+    }
+}
